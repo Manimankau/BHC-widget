@@ -14,6 +14,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -23,6 +24,7 @@ import kotlinx.coroutines.launch
 class LiveRefreshService : Service() {
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var refreshJob: Job? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -36,7 +38,7 @@ class LiveRefreshService : Service() {
             return START_NOT_STICKY
         }
 
-        val notification = buildNotification("Refreshing widget every 60 seconds")
+        val notification = buildNotification("Refreshing widget every 15 seconds")
         val serviceType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
         } else {
@@ -44,10 +46,12 @@ class LiveRefreshService : Service() {
         }
         ServiceCompat.startForeground(this, NOTIF_ID, notification, serviceType)
 
-        serviceScope.launch {
-            while (isActive) {
-                BhcBoardWorker.refreshAllWidgets(applicationContext)
-                delay(60_000L)
+        if (refreshJob?.isActive != true) {
+            refreshJob = serviceScope.launch {
+                while (isActive) {
+                    BhcBoardWorker.refreshAllWidgets(applicationContext, resetPage = false)
+                    delay(15_000L)
+                }
             }
         }
 
@@ -67,7 +71,7 @@ class LiveRefreshService : Service() {
             "Live Court Board Sync",
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "Keeps the Bombay High Court Display Board widget updated every minute"
+            description = "Keeps the Bombay High Court Display Board widget updated every 15 seconds"
         }
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         nm.createNotificationChannel(channel)
@@ -87,7 +91,7 @@ class LiveRefreshService : Service() {
         )
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("BHC Display Board — Live Mode")
+            .setContentTitle("BHC Display Board — Live 15s Sync")
             .setContentText(text)
             .setSmallIcon(android.R.drawable.ic_popup_sync)
             .setOngoing(true)

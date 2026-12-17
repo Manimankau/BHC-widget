@@ -1,6 +1,7 @@
 package com.bhc.displayboard
 
 import android.content.Context
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
@@ -24,6 +25,7 @@ val KEY_ROWS = stringPreferencesKey("bhc_rows")
 val KEY_UPDATED_AT = stringPreferencesKey("bhc_updated_at")
 val KEY_ERROR = stringPreferencesKey("bhc_error")
 val KEY_FILTER_LABEL = stringPreferencesKey("bhc_filter_label")
+val KEY_PAGE = intPreferencesKey("bhc_page")
 
 class BhcBoardWorker(
     private val context: Context,
@@ -31,7 +33,7 @@ class BhcBoardWorker(
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
-        refreshAllWidgets(context)
+        refreshAllWidgets(context, resetPage = false)
         return Result.success()
     }
 
@@ -59,8 +61,11 @@ class BhcBoardWorker(
             WorkManager.getInstance(context).enqueue(request)
         }
 
-        suspend fun refreshAllWidgets(context: Context): List<CourtRow> {
-            val timeStr = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date())
+        suspend fun refreshAllWidgets(
+            context: Context,
+            resetPage: Boolean = false
+        ): List<CourtRow> {
+            val timeStr = SimpleDateFormat("hh:mm:ss a", Locale.getDefault()).format(Date())
             val pinned = BhcPrefs.getPinnedCourtSet(context)
             var rows = emptyList<CourtRow>()
             var serialized = ""
@@ -71,8 +76,10 @@ class BhcBoardWorker(
                     BhcScraper.fetchBoard(pinned)
                 }
                 serialized = rows.joinToString("\n") {
-                    listOf(it.crNo, it.srNo, it.judge)
-                        .joinToString("||") { cell -> cell.replace("\n", " ").replace("||", " ") }
+                    listOf(it.crNo, it.srNo, it.caseNo, it.judge)
+                        .joinToString("||") { cell ->
+                            cell.replace("\n", " ").replace("||", " ").trim()
+                        }
                 }
             } catch (e: Exception) {
                 errorMsg = "Unable to reach Bombay HC server."
@@ -89,6 +96,9 @@ class BhcBoardWorker(
                         this[KEY_UPDATED_AT] = timeStr
                         this[KEY_ERROR] = errorMsg
                         this[KEY_FILTER_LABEL] = filterLabel
+                        if (resetPage) {
+                            this[KEY_PAGE] = 0
+                        }
                     }
                 }
                 BhcBoardWidget().update(context, id)

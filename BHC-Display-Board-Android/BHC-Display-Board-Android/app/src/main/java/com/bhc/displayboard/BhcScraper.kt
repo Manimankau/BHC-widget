@@ -17,7 +17,7 @@ object BhcScraper {
         val doc = Jsoup.connect(BOARD_URL)
             .userAgent("Mozilla/5.0 (Linux; Android 15; Mobile) AppleWebKit/537.36")
             .header("Cache-Control", "no-cache")
-            .timeout(15_000)
+            .timeout(12_000)
             .get()
 
         val rows = mutableListOf<CourtRow>()
