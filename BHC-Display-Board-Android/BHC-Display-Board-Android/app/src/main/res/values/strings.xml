@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BHC Display Board</string>
+    <string name="widget_name">Bombay HC Display Board</string>
+    <string name="widget_description">Live SR No., Court Room, and Judge Name from Bombay High Court</string>
+</resources>

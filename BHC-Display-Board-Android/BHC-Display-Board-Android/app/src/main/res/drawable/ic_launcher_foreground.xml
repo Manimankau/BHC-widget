@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Pillar roof / court pediment -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M54,24 L26,38 L82,38 Z" />
+    <!-- Top beam -->
+    <path
+        android:fillColor="#E2E8F0"
+        android:pathData="M28,40h52v4h-52z" />
+    <!-- Columns -->
+    <path
+        android:fillColor="#CBD5E1"
+        android:pathData="M34,46h6v24h-6zM51,46h6v24h-6zM68,46h6v24h-6z" />
+    <!-- Base -->
+    <path
+        android:fillColor="#34D399"
+        android:pathData="M26,72h56v6h-56z" />
+</vector>
